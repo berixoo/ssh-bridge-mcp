@@ -65,7 +65,7 @@ claude mcp add ssh-bridge -- node <path-to>/ssh-bridge-mcp/src/server.js
 
 ## Windows 主机（可选）
 
-Windows 主机通过系统自带的 OpenSSH Server 接入。先用 [`windows-remote/enable-windows-remote.bat`](windows-remote/enable-windows-remote.bat) 安装并启动 sshd（管理员运行，只开放 TCP 22），然后在 `config.json` 中给主机加 `"os": "windows"`。说明见 [windows-remote/README.md](windows-remote/README.md)。
+Windows 主机通过系统自带的 OpenSSH Server 接入。先用 [`windows-remote/enable-windows-remote.bat`](windows-remote/enable-windows-remote.bat) 安装并启动 sshd（管理员运行，只开放 TCP 22）；脚本优先使用同目录的 `OpenSSH-Win64.msi`（仓库已附带）离线安装，否则再尝试系统可选功能，GitHub 下载只是有超时的可选回退。然后在 `config.json` 中给主机加 `"os": "windows"`。说明见 [windows-remote/README.md](windows-remote/README.md)。
 
 ```json
 "win10": { "host": "<win-ip>", "port": 22, "user": "<user>", "password": "<password>", "os": "windows" }

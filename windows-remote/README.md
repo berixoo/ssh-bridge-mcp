@@ -10,7 +10,19 @@ Windows 通过系统自带的 OpenSSH Server 接入。`enable-windows-remote.bat
 4. 等待完成，记录输出的 IPv4 地址；
 5. 日志在脚本同目录的 `enable-remote.log`。
 
-需要联网（系统可选功能可能从 Windows Update 获取）；通常不需要重启。安装优先使用 Windows 可选功能，失败时回退到 DISM，再失败时从官方 [PowerShell/Win32-OpenSSH Releases](https://github.com/PowerShell/Win32-OpenSSH/releases) 下载 MSI。
+通常不需要重启。安装顺序：
+
+1. 如果脚本同目录有 `OpenSSH-Win64.msi`，直接离线安装；
+2. 否则尝试 Windows 可选功能，再回退到 DISM；
+3. 最后才询问是否从官方 [PowerShell/Win32-OpenSSH Releases](https://github.com/PowerShell/Win32-OpenSSH/releases) 下载 MSI。该步骤默认 15 秒后选择“否”，并且有 4 秒连通性检查、30 秒 API 超时和 240 秒下载超时，不会无限等待。
+
+## 离线安装（推荐）
+
+把 `OpenSSH-Win64.msi` 和 `enable-windows-remote.bat` 放在同一目录，脚本会优先本地安装。仓库已附带 `OpenSSH-Win64.msi`（v10.4.0.0，来自官方 [PowerShell/Win32-OpenSSH 10.4.0.0p1-Preview release](https://github.com/PowerShell/Win32-OpenSSH/releases/tag/10.4.0.0p1-Preview)），与 bat 一起复制进虚拟机即可。
+
+```text
+SHA-256 788d8643464a01eb63640a2fd746f9ed23d106b5a901a35f88dc8cd40e446ac9
+```
 
 ## 加入 MCP 配置
 

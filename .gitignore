@@ -3,3 +3,5 @@ config.json
 .mcp.json
 known_hosts
 windows-remote/*.log
+windows-remote/*.msi
+!windows-remote/OpenSSH-Win64.msi
