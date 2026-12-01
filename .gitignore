@@ -1,0 +1,5 @@
+node_modules/
+config.json
+.mcp.json
+known_hosts
+windows-remote/*.log
