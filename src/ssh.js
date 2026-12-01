@@ -593,8 +593,9 @@ function createBridge(cfg, { clientFactory = defaultClientFactory, configFile = 
       const script = [
         "$ErrorActionPreference = 'Stop'",
         `$target = ${psQuote(dir)}`,
+        "$skip = @('.lnk','.exe','.dll','.sys','.msi','.ico','.png','.jpg','.jpeg','.gif','.bmp','.webp','.zip','.7z','.rar','.tar','.gz','.pdf','.doc','.docx','.xls','.xlsx','.ppt','.pptx','.mp4','.mkv','.avi','.iso','.vmdk','.bin','.dat','.db','.sqlite','.class','.jar','.pyc','.woff','.woff2','.ttf','.otf','.eot')",
         'if (Test-Path -LiteralPath $target -PathType Container) {',
-        `  $items = Get-ChildItem -LiteralPath $target -Recurse -File -ErrorAction SilentlyContinue${nameFilter}`,
+        `  $items = Get-ChildItem -LiteralPath $target -Recurse -File -ErrorAction SilentlyContinue${nameFilter} | Where-Object { $skip -notcontains $_.Extension.ToLowerInvariant() }`,
         '} elseif (Test-Path -LiteralPath $target -PathType Leaf) {',
         '  $items = Get-Item -LiteralPath $target',
         '} else {',

@@ -71,7 +71,7 @@ Windows 主机通过系统自带的 OpenSSH Server 接入。先用 [`windows-rem
 "win10": { "host": "<win-ip>", "port": 22, "user": "<user>", "password": "<password>", "os": "windows" }
 ```
 
-`run_command` 通过 `powershell.exe -EncodedCommand` 执行，命令按 PowerShell 语法；支持 `cwd`、`env`、`input`。`sudo`、`pipefail`、`session` 在 Windows 上不可用；`start_background` / `background_logs` / `stop_background` / `list_background` / `screenshot` / `persistent_shell_close` 仅支持 Linux。SFTP 文件工具可用，远端路径请用正斜杠（如 `C:/Users/roooi/file.txt`）；`search_files` 在 Windows 上使用 `Select-String`。
+`run_command` 通过 `powershell.exe -EncodedCommand` 执行，命令按 PowerShell 语法；支持 `cwd`、`env`、`input`。`sudo`、`pipefail`、`session` 在 Windows 上不可用；`start_background` / `background_logs` / `stop_background` / `list_background` / `screenshot` / `persistent_shell_close` 仅支持 Linux。SFTP 文件工具可用，远端路径请用正斜杠（如 `C:/Users/roooi/file.txt`）；`search_files` 在 Windows 上使用 `Select-String`，递归搜索时会跳过常见二进制扩展名。
 
 ## 工具
 

@@ -48,7 +48,7 @@ SHA-256 788d8643464a01eb63640a2fd746f9ed23d106b5a901a35f88dc8cd40e446ac9
 ## Windows 主机上的工具行为
 
 - `run_command`：通过 `powershell.exe -EncodedCommand` 执行，命令按 PowerShell 语法编写；支持 `cwd`、`env`、`input`、`timeout_ms`。
-- `search_files`：使用 `Select-String`；`glob` 支持简单通配符和 `{a,b}`。
+- `search_files`：使用 `Select-String`；`glob` 支持简单通配符和 `{a,b}`，递归搜索会跳过常见二进制扩展名。
 - SFTP 文件工具（`read_file`、`write_file`、`patch_file`、`list_dir`、`rename`、`delete`、`upload`、`download`）：可用。远端路径请使用正斜杠，例如 `C:/Users/roooi/file.txt`。
 - 仅 Linux：`sudo`、`pipefail`、`session`、`persistent_shell_close`、`start_background`、`background_logs`、`stop_background`、`list_background`、`screenshot`。
 
