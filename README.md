@@ -1,6 +1,8 @@
 # ssh-bridge-mcp
 
-让 Claude Code / Codex / Claude Desktop 通过 MCP 统一操作局域网 Linux 的 SSH 桥。本机运行一个 MCP server（Node + `@modelcontextprotocol/sdk` + `ssh2`），把任意 shell 命令、sudo、文件操作、截图、托管后台任务与本地 TCP 转发封装成结构化工具。
+让 Claude Code / Codex / Claude Desktop 通过 MCP 统一操作局域网 Linux（以及可选 Windows）的 SSH 桥。本机运行一个 MCP server（Node + `@modelcontextprotocol/sdk` + `ssh2`），把任意 shell 命令、sudo、文件操作、截图、托管后台任务与本地 TCP 转发封装成结构化工具。
+
+当前版本：**1.1.0**，变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ```text
 Claude Desktop / Claude Code / Codex

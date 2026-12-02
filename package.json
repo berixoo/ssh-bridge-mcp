@@ -1,9 +1,11 @@
 {
   "name": "ssh-bridge-mcp",
-  "version": "1.0.0",
-  "description": "MCP server bridging SSH to LAN Linux hosts for coding agents",
+  "version": "1.1.0",
+  "description": "MCP server bridging SSH to LAN Linux and Windows hosts for coding agents",
   "main": "src/server.js",
-  "bin": { "ssh-bridge-mcp": "src/server.js" },
+  "bin": {
+    "ssh-bridge-mcp": "src/server.js"
+  },
   "scripts": {
     "start": "node src/server.js",
     "test": "node scripts/self-check.js && node scripts/windows-check.js && node scripts/runtime-check.js && node scripts/sftp-check.js && node scripts/files-check.js && node scripts/jobs-check.js && node scripts/tunnels-check.js && node scripts/mcp-check.js",
