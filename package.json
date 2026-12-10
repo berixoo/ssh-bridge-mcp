@@ -1,6 +1,6 @@
 {
   "name": "ssh-bridge-mcp",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "MCP server bridging SSH to LAN Linux and Windows hosts for coding agents",
   "main": "src/server.js",
   "bin": {

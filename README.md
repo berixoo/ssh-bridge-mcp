@@ -2,7 +2,7 @@
 
 让 Claude Code / Codex / Claude Desktop 通过 MCP 统一操作局域网 Linux（以及可选 Windows）的 SSH 桥。本机运行一个 MCP server（Node + `@modelcontextprotocol/sdk` + `ssh2`），把任意 shell 命令、sudo、文件操作、截图、托管后台任务与本地 TCP 转发封装成结构化工具。
 
-当前版本：**1.1.0**，变更记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本：**1.1.1**，变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ```text
 Claude Desktop / Claude Code / Codex
@@ -64,6 +64,26 @@ Claude Desktop / Claude Code / Codex
 ```bash
 claude mcp add ssh-bridge -- node <path-to>/ssh-bridge-mcp/src/server.js
 ```
+
+### Codex
+
+Codex CLI 使用 `config.toml`，不是 JSON。用户级写入 `~/.codex/config.toml`（Windows 为 `C:\Users\<user>\.codex\config.toml`），项目级写入 `.codex/config.toml`（仅对受信任项目生效）：
+
+```toml
+[mcp_servers.ssh-bridge]
+command = "node"
+args = ["<path-to>/ssh-bridge-mcp/src/server.js"]
+tool_timeout_sec = 120
+```
+
+也可以用 CLI 添加：
+
+```bash
+codex mcp add ssh-bridge -- node <path-to>/ssh-bridge-mcp/src/server.js
+codex mcp list
+```
+
+Codex 的默认工具超时是 60 秒，`screenshot` 默认 90 秒、长命令也可能超过，所以示例把 `tool_timeout_sec` 设为 120；需要执行更长的 `run_command` 时按 `timeout_ms` 调大。Windows 上 `command` 用 `node`（或 `D:/nodejs/node.exe`），`args` 使用正斜杠路径；需要指定其他配置文件时可在 `env` 中设置 `SSH_BRIDGE_CONFIG`。Codex CLI 与 IDE 扩展共用这份配置。
 
 ## Windows 主机（可选）
 

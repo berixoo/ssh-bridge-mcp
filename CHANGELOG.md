@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-10
+
+### Added
+
+- Codex CLI integration instructions in the README (`~/.codex/config.toml` and `codex mcp add`).
+
 ## [1.1.0] - 2026-12-02
 
 ### Added
