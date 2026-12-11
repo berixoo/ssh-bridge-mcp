@@ -41,6 +41,9 @@ const ConfigSchema = z
     // channels per connection, so throughput scales with the pool, not the queue.
     poolSize: z.number().int().min(1).max(16).optional(),
     channelsPerConnection: z.number().int().min(1).max(8).optional(),
+    // SFTP fastGet/fastPut tuning; unset keeps ssh2 defaults (64 / 32768).
+    sftpConcurrency: z.number().int().min(1).max(128).optional(),
+    sftpChunkSize: z.number().int().min(4096).max(1048576).optional(),
   })
   .refine((c) => Object.keys(c.hosts).length > 0, { message: 'at least one host required' });
 

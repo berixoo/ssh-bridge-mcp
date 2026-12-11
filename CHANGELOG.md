@@ -2,6 +2,20 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-11
+
+### Added
+
+- `stat` tool for SFTP path metadata (type, size, mtime, mode) without following symlinks.
+- `sftpConcurrency` (1..128) and `sftpChunkSize` (4096..1048576) for `fastGet`/`fastPut` tuning.
+- MCP tool annotations (`readOnlyHint` / `destructiveHint` / `idempotentHint` / `openWorldHint`).
+- `maxToolInputElements: 10000` per tool call.
+
+### Changed
+
+- Upgraded `@modelcontextprotocol/sdk` to 1.32.2 and `zod` to 4.6.7; non-breaking transitive updates bring `npm audit` to 0 vulnerabilities.
+- `patch_file` now accepts at most 200 edits per call.
+
 ## [1.1.1] - 2026-12-10
 
 ### Added

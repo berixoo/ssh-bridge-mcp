@@ -5,6 +5,8 @@
   "maxDownloadBytes": 2147483648,
   "poolSize": 4,
   "channelsPerConnection": 6,
+  "sftpConcurrency": 64,
+  "sftpChunkSize": 32768,
   "hosts": {
     "dev01": {
       "host": "<remote-host-ip>",

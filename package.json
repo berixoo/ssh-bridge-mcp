@@ -1,6 +1,6 @@
 {
   "name": "ssh-bridge-mcp",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "description": "MCP server bridging SSH to LAN Linux and Windows hosts for coding agents",
   "main": "src/server.js",
   "bin": {
@@ -13,8 +13,8 @@
     "test:jobs:linux": "node scripts/jobs-check.js --docker"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.12.1",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "ssh2": "^1.16.0",
-    "zod": "^3.24.4"
+    "zod": "^4.6.7"
   }
 }

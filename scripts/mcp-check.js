@@ -60,10 +60,14 @@ async function main() {
     const call = (name, args, options) => client.callTool({ name, arguments: args }, undefined, options);
     await test('all new tools and end-to-end timeout schemas are registered', async () => {
       const { tools } = await client.listTools();
-      for (const name of ['patch_file', 'list_background', 'open_tunnel', 'list_tunnels', 'close_tunnel']) assert.ok(tools.some((t) => t.name === name));
+      for (const name of ['patch_file', 'list_background', 'open_tunnel', 'list_tunnels', 'close_tunnel', 'stat']) assert.ok(tools.some((t) => t.name === name));
       assert.ok(tools.every((t) => t.inputSchema.properties.timeout_ms));
       const schema = (n) => tools.find((t) => t.name === n).inputSchema.properties;
       assert.ok(schema('stop_background').grace_ms); assert.ok(schema('background_logs').limit); assert.ok(schema('start_background').input);
+      const annotation = (n) => tools.find((t) => t.name === n).annotations;
+      assert.equal(annotation('read_file').readOnlyHint, true);
+      assert.equal(annotation('stat').readOnlyHint, true);
+      assert.equal(annotation('delete').destructiveHint, true);
     });
     await test('stdio stdout stays valid; host list has no credentials', async () => {
       const r = await call('list_hosts', {}); assert.equal(r.isError, undefined);

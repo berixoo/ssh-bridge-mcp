@@ -45,7 +45,7 @@ function strictText(bytes) {
 function createFileTools({
   withSftp, cfg = {}, configFile, MAX_OUTPUT = DEFAULT_READ_LIMIT,
   mkdirp, statRemote, readFrom, sftpError, isDirMode, isLinkMode,
-  checkLocalPath, fastGetInto, wait = (promise) => promise,
+  checkLocalPath, fastGetInto, transferOptions = {}, wait = (promise) => promise,
 }) {
   const queues = new Map();
   const readLimit = positiveInteger(MAX_OUTPUT, 'MAX_OUTPUT');
@@ -323,7 +323,10 @@ function createFileTools({
     const st = fs.statSync(source);
     if (!st.isFile()) throw failure('NOT_A_REGULAR_FILE', 'upload supports only single regular files, not directories');
     return serialized(name, remote, () => withSftp(name, async (s) => {
-      await stagedRemote(s, remote, st.size, (stage) => call(s, 'fastPut', source, stage));
+      const put = Object.keys(transferOptions).length
+        ? (stage) => call(s, 'fastPut', source, stage, transferOptions)
+        : (stage) => call(s, 'fastPut', source, stage);
+      await stagedRemote(s, remote, st.size, put);
       return { ok: true, bytes: st.size };
     }));
   }

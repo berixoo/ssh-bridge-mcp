@@ -30,15 +30,48 @@ if (!verifiesHostKeys && roots.length === 0) {
   );
 }
 
-const server = new McpServer({ name: 'ssh-bridge-mcp', version: require('../package.json').version });
+const server = new McpServer(
+  { name: 'ssh-bridge-mcp', version: require('../package.json').version },
+  { maxToolInputElements: 10000 }
+);
 
 const hostSchema = z.string().optional().describe('host name from config; defaults to configured default host');
 const ok = (data) => ({ content: [{ type: 'text', text: JSON.stringify(data) }],
   ...(data?.outcome === 'unknown' || data?.status === 'unknown' || data?.timedOut ? { isError: true } : {}) });
 const toolError = (e) => e;
 const timeoutSchema = z.number().int().min(1).max(600000).optional().describe('End-to-end deadline including queue/connection; default 60s (command 30s, screenshot 90s)');
+
+// MCP annotations are hints for clients deciding whether to auto-approve.
+// The host set is configured, so openWorldHint stays false.
+const READ_ONLY = { readOnlyHint: true, openWorldHint: false };
+const TOOL_ANNOTATIONS = {
+  list_hosts: READ_ONLY,
+  run_command: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  read_file: READ_ONLY,
+  write_file: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  upload: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  download: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  list_dir: READ_ONLY,
+  stat: READ_ONLY,
+  search_files: READ_ONLY,
+  rename: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  delete: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  screenshot: READ_ONLY,
+  persistent_shell_close: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  start_background: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  background_logs: READ_ONLY,
+  stop_background: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  patch_file: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  list_background: READ_ONLY,
+  open_tunnel: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  list_tunnels: READ_ONLY,
+  close_tunnel: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+};
+
 const registerTool = (name, definition, handler) => server.registerTool(name, {
-  ...definition, inputSchema: { timeout_ms: timeoutSchema, ...definition.inputSchema },
+  ...definition,
+  annotations: definition.annotations || TOOL_ANNOTATIONS[name],
+  inputSchema: { timeout_ms: timeoutSchema, ...definition.inputSchema },
 }, async (args, extra) => {
   try {
     return await bridge.withOperation({ signal: extra?.signal,
@@ -120,6 +153,13 @@ registerTool('list_dir', {
   inputSchema: { host: hostSchema, path: z.string().min(1).describe('remote directory') },
 }, async (args) => {
   try { return ok(await bridge.listDir(args.host, args.path)); } catch (e) { throw toolError(e); }
+});
+
+registerTool('stat', {
+  description: 'Get metadata for a remote path via SFTP (type, size, mtime, mode). A symlink is reported as a link and is not followed.',
+  inputSchema: { host: hostSchema, path: z.string().min(1) },
+}, async (args) => {
+  try { return ok(await bridge.statPath(args.host, args.path)); } catch (e) { throw toolError(e); }
 });
 
 registerTool('search_files', {
@@ -244,7 +284,7 @@ registerTool('stop_background', {
 registerTool('patch_file', {
   description: 'Apply unique literal replacements to a bounded UTF-8 file only when expected_hash matches the whole-file SHA256. Optimistic conflict detection, not filesystem CAS. dry_run previews without writing.',
   inputSchema: { host: hostSchema, path: z.string().min(1), expected_hash: z.string().regex(/^[a-fA-F0-9]{64}$/),
-    edits: z.array(z.object({ old_text: z.string().min(1), new_text: z.string() })).min(1), dry_run: z.boolean().optional().default(false) },
+    edits: z.array(z.object({ old_text: z.string().min(1), new_text: z.string() })).min(1).max(200), dry_run: z.boolean().optional().default(false) },
 }, async (args) => ok(await bridge.patchFile(args.host, args.path, args)));
 
 registerTool('list_background', {

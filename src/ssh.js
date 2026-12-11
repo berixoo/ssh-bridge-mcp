@@ -47,6 +47,15 @@ function downloadLimit(cfg) {
   return cfg.maxDownloadBytes;
 }
 
+// Only pass options the user configured; an empty object keeps ssh2's own
+// defaults (concurrency 64, chunkSize 32768) and the existing test fakes.
+function transferOptions(cfg = {}) {
+  const options = {};
+  if (cfg.sftpConcurrency !== undefined) options.concurrency = cfg.sftpConcurrency;
+  if (cfg.sftpChunkSize !== undefined) options.chunkSize = cfg.sftpChunkSize;
+  return options;
+}
+
 function stripAnsi(s) {
   return s.replace(ANSI_RE, '');
 }
@@ -342,7 +351,7 @@ async function removeTree(sftp, dir) {
 // the size we already checked turns the limit into a hard ceiling: a remote
 // that lied in stat() still cannot push more than that many bytes. (ssh2
 // honours options.fileSize but leaves it out of its documented option list.)
-function fastGetInto(sftp, remotePath, localPath, size) {
+function fastGetInto(sftp, remotePath, localPath, size, options = {}) {
   if (size === 0) {
     // ssh2 ignores fileSize:0. Probe rather than let a second stat silently
     // remove the ceiling (or mistake a /proc pseudo-file for an empty file).
@@ -353,7 +362,8 @@ function fastGetInto(sftp, remotePath, localPath, size) {
     });
   }
   return new Promise((resolve, reject) => {
-    const opts = { fileSize: size };
+    // fileSize is last so a config option can never widen the checked ceiling.
+    const opts = { ...options, fileSize: size };
     sftp.fastGet(remotePath, localPath, opts, (e) =>
       e ? reject(sftpError('download', e)) : resolve()
     );
@@ -530,6 +540,19 @@ function createBridge(cfg, { clientFactory = defaultClientFactory, configFile = 
         }))
         .sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name) : a.type === 'dir' ? -1 : b.type === 'dir' ? 1 : 0));
       return { path: dir, count: entries.length, entries };
+    }));
+  }
+
+  async function statPath(name, target) {
+    return withRetry(name, () => withSftp(name, async (s) => {
+      const st = await lstatRemote(s, target);
+      return {
+        path: target,
+        type: isDirMode(st) ? 'dir' : isLinkMode(st) ? 'link' : 'file',
+        size: st.size,
+        mtime: st.mtime ? new Date(st.mtime * 1000).toISOString() : null,
+        mode: st.mode ? '0' + (st.mode & 0o777).toString(8) : null,
+      };
     }));
   }
 
@@ -726,8 +749,11 @@ function createBridge(cfg, { clientFactory = defaultClientFactory, configFile = 
     });
   }
 
+  const xfer = transferOptions(cfg);
   const files = require('./files').createFileTools({ withSftp, cfg, configFile, MAX_OUTPUT, mkdirp,
-    statRemote, readFrom, sftpError, isDirMode, isLinkMode, checkLocalPath, fastGetInto, wait: runtime.wait });
+    statRemote, readFrom, sftpError, isDirMode, isLinkMode, checkLocalPath,
+    fastGetInto: (s, r, l, size) => fastGetInto(s, r, l, size, xfer),
+    transferOptions: xfer, wait: runtime.wait });
   const jobs = require('./jobs').createJobManager({ runCommand, withSftp, readFrom, writeRemoteFile, resolveName, shq, wait: runtime.wait, check: runtime.check });
   const assertLinuxHost = (name, tool) => {
     if (resolveHost(cfg, name).os === 'windows') {
@@ -742,7 +768,7 @@ function createBridge(cfg, { clientFactory = defaultClientFactory, configFile = 
   };
   const tunnels = require('./tunnels').createTunnels({ runtime, resolveName });
   const methods = {
-    listHosts, runCommand, listDir, deletePath, renamePath, searchFiles, screenshot,
+    listHosts, runCommand, listDir, statPath, deletePath, renamePath, searchFiles, screenshot,
     closeShell, ...files, ...managedJobs,
     openTunnel: tunnels.open, listTunnels: tunnels.list, closeTunnel: tunnels.close,
   };

@@ -2,7 +2,7 @@
 
 让 Claude Code / Codex / Claude Desktop 通过 MCP 统一操作局域网 Linux（以及可选 Windows）的 SSH 桥。本机运行一个 MCP server（Node + `@modelcontextprotocol/sdk` + `ssh2`），把任意 shell 命令、sudo、文件操作、截图、托管后台任务与本地 TCP 转发封装成结构化工具。
 
-当前版本：**1.1.1**，变更记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本：**1.2.0**，变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ```text
 Claude Desktop / Claude Code / Codex
@@ -40,7 +40,7 @@ Claude Desktop / Claude Code / Codex
 
 `sudoPassword` 缺省回落到 `password`。密码不是必填项：也可使用私钥或本机 SSH agent，见「[认证](#认证)」。
 
-`hostKeyPolicy` 与 `localRoots` 是**可选加固**：默认分别为 `insecure` 与不限制本机路径，不想启用就不配置。示例文件中的 `localRoots` 是占位目录，需替换或删除。`maxDownloadBytes` 默认 2 GiB；`poolSize` 默认 4，`channelsPerConnection` 默认 6。
+`hostKeyPolicy` 与 `localRoots` 是**可选加固**：默认分别为 `insecure` 与不限制本机路径，不想启用就不配置。示例文件中的 `localRoots` 是占位目录，需替换或删除。`maxDownloadBytes` 默认 2 GiB；`poolSize` 默认 4，`channelsPerConnection` 默认 6。`sftpConcurrency`（1..128，默认 64）与 `sftpChunkSize`（4096..1048576，默认 32768）控制 `fastGet`/`fastPut` 的并行度与块大小，不配置就沿用 ssh2 默认值。
 
 ## 接入
 
@@ -99,6 +99,8 @@ Windows 主机通过系统自带的 OpenSSH Server 接入。先用 [`windows-rem
 
 `host` 可省略，依次使用配置的 `default`、第一个主机。各工具可传 `timeout_ms`，默认命令 30 秒、截图 90 秒、其他操作 60 秒；这是包含连接、排队与执行的整次操作预算，不是每个子步骤各获一份预算。客户端取消请求也会触发清理。
 
+工具带有 MCP `annotations`（`readOnlyHint` / `destructiveHint` / `idempotentHint`），客户端可据此决定是否自动批准；这些只是提示，不是授权。服务端还限制了单次 `tools/call` 的数组/对象元素总数（`maxToolInputElements: 10000`），超限会在 schema 校验前返回错误。
+
 | 工具 | 作用 |
 |---|---|
 | `list_hosts` | 列出主机名、地址、端口、用户与 `os`，不列凭据 |
@@ -107,6 +109,7 @@ Windows 主机通过系统自带的 OpenSSH Server 接入。先用 [`windows-rem
 | `write_file` | 写文本，自动建父目录；先暂存再提交 |
 | `patch_file` | 基于整文件哈希的唯一字面量替换，可 `dry_run` |
 | `list_dir` | SFTP 列目录，含名称、类型、大小、mtime、权限，目录排前 |
+| `stat` | SFTP 查询路径元数据（类型、大小、mtime、权限），不跟随符号链接 |
 | `search_files` | Linux 优先 ripgrep、回退 grep；Windows 用 Select-String。返回 `{file, line, text}`，无匹配不是错误 |
 | `rename` | SFTP 移动/重命名路径，自动建目标父目录 |
 | `delete` | 删文件、链接、空目录；`recursive: true` 删树，链接只解除不跟随 |
