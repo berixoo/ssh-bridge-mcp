@@ -750,10 +750,17 @@ function createBridge(cfg, { clientFactory = defaultClientFactory, configFile = 
   }
 
   const xfer = transferOptions(cfg);
+  const lockCfg = cfg.fileLock || {};
+  const lock = lockCfg.enabled === false ? null : require('./lock').createRemoteLock({
+    mkdirp,
+    staleMs: lockCfg.staleMs ?? 60000,
+    timeoutMs: lockCfg.timeoutMs ?? 30000,
+    check: runtime.check,
+  });
   const files = require('./files').createFileTools({ withSftp, cfg, configFile, MAX_OUTPUT, mkdirp,
     statRemote, readFrom, sftpError, isDirMode, isLinkMode, checkLocalPath,
     fastGetInto: (s, r, l, size) => fastGetInto(s, r, l, size, xfer),
-    transferOptions: xfer, wait: runtime.wait });
+    transferOptions: xfer, lock, wait: runtime.wait });
   const jobs = require('./jobs').createJobManager({ runCommand, withSftp, readFrom, writeRemoteFile, resolveName, shq, wait: runtime.wait, check: runtime.check });
   const assertLinuxHost = (name, tool) => {
     if (resolveHost(cfg, name).os === 'windows') {

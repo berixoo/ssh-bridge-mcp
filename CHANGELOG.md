@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.3.0] - 2026-12-20
+
+### Added
+
+- Cross-process remote file lock for `write_file`, `upload` and `patch_file`, using an atomic `mkdir` lock directory beside the target. Configurable with `fileLock` (`enabled`, `staleMs`, `timeoutMs`); stale locks are taken over and `LOCK_TIMEOUT` names the holder.
+- `scripts/lock-check.js` offline checks for serialization, stale takeover, timeout and cancellation.
+
 ## [1.2.0] - 2026-12-11
 
 ### Added

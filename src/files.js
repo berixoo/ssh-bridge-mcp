@@ -45,7 +45,7 @@ function strictText(bytes) {
 function createFileTools({
   withSftp, cfg = {}, configFile, MAX_OUTPUT = DEFAULT_READ_LIMIT,
   mkdirp, statRemote, readFrom, sftpError, isDirMode, isLinkMode,
-  checkLocalPath, fastGetInto, transferOptions = {}, wait = (promise) => promise,
+  checkLocalPath, fastGetInto, transferOptions = {}, lock = null, wait = (promise) => promise,
 }) {
   const queues = new Map();
   const readLimit = positiveInteger(MAX_OUTPUT, 'MAX_OUTPUT');
@@ -61,7 +61,10 @@ function createFileTools({
   async function serialized(name, file, fn) {
     const key = JSON.stringify([name, path.posix.normalize(file)]);
     const previous = queues.get(key) || Promise.resolve();
-    const current = previous.catch(() => {}).then(fn);
+    // `lock` serializes other MCP processes on the same remote path; it runs
+    // inside the per-process queue so only one local waiter holds it at a time.
+    const guarded = lock ? () => withSftp(name, (s) => lock.acquire(s, file, () => fn(s))) : fn;
+    const current = previous.catch(() => {}).then(guarded);
     queues.set(key, current);
     current.finally(() => { if (queues.get(key) === current) queues.delete(key); }).catch(() => {});
     return wait(current);

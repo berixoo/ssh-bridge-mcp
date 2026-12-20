@@ -2,7 +2,7 @@
 
 让 Claude Code / Codex / Claude Desktop 通过 MCP 统一操作局域网 Linux（以及可选 Windows）的 SSH 桥。本机运行一个 MCP server（Node + `@modelcontextprotocol/sdk` + `ssh2`），把任意 shell 命令、sudo、文件操作、截图、托管后台任务与本地 TCP 转发封装成结构化工具。
 
-当前版本：**1.2.0**，变更记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本：**1.3.0**，变更记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ```text
 Claude Desktop / Claude Code / Codex
@@ -41,6 +41,8 @@ Claude Desktop / Claude Code / Codex
 `sudoPassword` 缺省回落到 `password`。密码不是必填项：也可使用私钥或本机 SSH agent，见「[认证](#认证)」。
 
 `hostKeyPolicy` 与 `localRoots` 是**可选加固**：默认分别为 `insecure` 与不限制本机路径，不想启用就不配置。示例文件中的 `localRoots` 是占位目录，需替换或删除。`maxDownloadBytes` 默认 2 GiB；`poolSize` 默认 4，`channelsPerConnection` 默认 6。`sftpConcurrency`（1..128，默认 64）与 `sftpChunkSize`（4096..1048576，默认 32768）控制 `fastGet`/`fastPut` 的并行度与块大小，不配置就沿用 ssh2 默认值。
+
+`fileLock` 控制跨进程文件锁：多个 MCP 会话各自启动 server 进程时，`write_file` / `upload` / `patch_file` 会在远端目标目录下用原子 `mkdir` 创建 `.sshbridge-lock-<hash>` 目录，串行化同一路径的写入。默认启用；`staleMs` 默认 60000、`timeoutMs` 默认 30000，`enabled: false` 可关闭。锁是协作式的：`run_command` 里的 `mv`、远端编辑器等其他写入者不会参与，只能缩小竞争窗口，不能替代业务层约定。持锁进程崩溃后，超过 `staleMs` 的锁会被接管。
 
 ## 接入
 

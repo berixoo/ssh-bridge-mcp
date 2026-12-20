@@ -44,6 +44,14 @@ const ConfigSchema = z
     // SFTP fastGet/fastPut tuning; unset keeps ssh2 defaults (64 / 32768).
     sftpConcurrency: z.number().int().min(1).max(128).optional(),
     sftpChunkSize: z.number().int().min(4096).max(1048576).optional(),
+    // Cross-process file lock for write_file/upload/patch_file (mkdir-based).
+    fileLock: z
+      .object({
+        enabled: z.boolean().optional(),
+        staleMs: z.number().int().min(1000).max(3600000).optional(),
+        timeoutMs: z.number().int().min(100).max(600000).optional(),
+      })
+      .optional(),
   })
   .refine((c) => Object.keys(c.hosts).length > 0, { message: 'at least one host required' });
 

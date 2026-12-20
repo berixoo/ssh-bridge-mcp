@@ -282,7 +282,7 @@ registerTool('stop_background', {
 });
 
 registerTool('patch_file', {
-  description: 'Apply unique literal replacements to a bounded UTF-8 file only when expected_hash matches the whole-file SHA256. Optimistic conflict detection, not filesystem CAS. dry_run previews without writing.',
+  description: 'Apply unique literal replacements to a bounded UTF-8 file only when expected_hash matches the whole-file SHA256. Optimistic conflict detection, not filesystem CAS. dry_run previews without writing. Writers take a cross-process remote lock (config fileLock) so two MCP processes do not interleave.',
   inputSchema: { host: hostSchema, path: z.string().min(1), expected_hash: z.string().regex(/^[a-fA-F0-9]{64}$/),
     edits: z.array(z.object({ old_text: z.string().min(1), new_text: z.string() })).min(1).max(200), dry_run: z.boolean().optional().default(false) },
 }, async (args) => ok(await bridge.patchFile(args.host, args.path, args)));
